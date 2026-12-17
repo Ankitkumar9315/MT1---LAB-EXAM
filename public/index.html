@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Patient Management</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Hospital Patient Management</h1>
+
+    <form id="patientForm">
+      <input id="name" placeholder="Patient name" required>
+      <input id="age" type="number" placeholder="Age" required>
+      <input id="disease" placeholder="Disease" required>
+      <input id="doctorName" placeholder="Doctor name" required>
+      <button type="submit">Add Patient</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Disease</th>
+          <th>Doctor</th>
+        </tr>
+      </thead>
+      <tbody id="patientList"></tbody>
+    </table>
+  </main>
+
+  <script>
+    const form = document.getElementById('patientForm');
+
+    async function loadPatients() {
+      const response = await fetch('/patients');
+      const patients = await response.json();
+      document.getElementById('patientList').innerHTML = patients.map(patient =>
+        `<tr><td>${patient.id}</td><td>${patient.name}</td><td>${patient.age}</td><td>${patient.disease}</td><td>${patient.doctorName}</td></tr>`
+      ).join('');
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const patient = {
+        name: document.getElementById('name').value,
+        age: Number(document.getElementById('age').value),
+        disease: document.getElementById('disease').value,
+        doctorName: document.getElementById('doctorName').value
+      };
+      await fetch('/patients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patient)
+      });
+      form.reset();
+      loadPatients();
+    });
+
+    loadPatients();
+  </script>
+</body>
+</html>
